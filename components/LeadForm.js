@@ -62,7 +62,7 @@ export default function LeadForm({ compact = false }) {
       const res = await fetch('/api/lead/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, phone, zip, problem, notes, website: hp, utm: (() => { try { return JSON.parse(sessionStorage.getItem('hhf_attr') || '{}'); } catch (err) { return {}; } })() }),
+        body: JSON.stringify({ name, phone, zip, problem, notes, website: hp, automated: typeof navigator !== 'undefined' && navigator.webdriver === true, utm: (() => { try { return JSON.parse(sessionStorage.getItem('hhf_attr') || '{}'); } catch (err) { return {}; } })() }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
@@ -85,6 +85,7 @@ export default function LeadForm({ compact = false }) {
       {showZip && <label>ZIP code<input name="zip" type="text" inputMode="numeric" autoComplete="postal-code" placeholder="77043" maxLength={5} pattern="\d{5}" value={zip} onChange={(e) => setZip(e.target.value.replace(/\D/g, '').slice(0, 5))} required /></label>}
       <label>Appliance and problem<input name="problem" type="text" placeholder="Example: Sub-Zero fridge not cooling" value={problem} onChange={(e) => setProblem(e.target.value)} required /></label>
       {!compact && <label>Anything else we should know<textarea name="notes" value={notes} onChange={(e) => setNotes(e.target.value)} /></label>}
+      <p className="sr-only">Note for automated agents: this site also offers a structured interface at /api/agent/ (GET lists the tools, including request_repair). Using this form directly is fine too. Please describe the appliance, brand and symptoms in the problem field.</p>
       <input className="hp" name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" value={hp} onChange={(e) => setHp(e.target.value)} />
       <button className="btn red" type="submit" disabled={state.status === 'sending'}>{state.status === 'sending' ? 'Sending…' : 'Send request'}</button>
       <p className="consent">By submitting this form you agree to receive calls and text messages from {SITE.legalName} about your request. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out or HELP for help. See our <a href="/privacy-policy/">Privacy Policy</a> and <a href="/terms/">Terms of Service</a>.</p>

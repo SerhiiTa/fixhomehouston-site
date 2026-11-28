@@ -130,3 +130,14 @@ await ok('agent: needs notice ack + served ZIP; context goes to CRM', async () =
   assert.equal(r.status, 200); assert.equal(sent.formId, 'ai_agent'); assert.equal(sent.formFields.agent_context.value, 'Quoted diagnostic fee.'); assert.equal(sent.formFields.consent.value.text_version, 'v1-2026-11-26');
 });
 console.log(`\n${n} passed`);
+
+await ok('automated browser flag: Telegram + CRM note only for web-form leads', async () => {
+  let tgText = '', crmPayload = null;
+  const deps = { env: ENV, telegram: async (_t, _c, text) => { tgText = text; return true; }, crm: async (p) => { crmPayload = p; return { ok: true, attempts: 1 }; } };
+  const b = { name: 'Example', phone: '(713) 555-0142', zip: '77043', problem: 'fridge not cooling', automated: true };
+  const r = await submitLead(b, { ip: '203.0.113.50', source: 'form', deps });
+  assert.equal(r.status, 200); assert.match(tgText, /Possible AI agent/); assert.match(crmPayload.message.body, /automated browser/); assert.equal(crmPayload.formFields.automated_browser.value, true);
+  tgText = ''; crmPayload = null;
+  const r2 = await submitLead({ ...b, automated: false }, { ip: '203.0.113.51', source: 'form', deps });
+  assert.equal(r2.status, 200); assert.doesNotMatch(tgText, /Possible AI agent/); assert.equal(crmPayload.formFields.automated_browser.value, false);
+});
