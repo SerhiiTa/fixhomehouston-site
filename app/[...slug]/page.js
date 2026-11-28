@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SITE } from '@/lib/site';
-import { allPages, getPage, pageKind, pageH1, bodyWithoutH1, faqItems, posts, brandPages, brandName, areaPages, areaName } from '@/lib/content';
+import { allPages, getPage, pageKind, pageH1, bodyWithoutH1, faqItems, posts, brandPages, brandName, areaPages, areaName, casesForArea } from '@/lib/content';
 import { SmsConsent, Wave, BookCard, PriceBoard, BrandChips, Areas, Benefits, LocationMap, CtaBand } from '@/components/Sections';
 import Services from '@/components/Services';
 import LeadForm from '@/components/LeadForm';
@@ -104,6 +104,19 @@ export default async function Page({ params }) {
             {p.type === 'post' && p.thumb ? <img src={p.thumb} alt="" style={{ width: '100%', borderRadius: 18, marginBottom: 24 }} /> : null}
             <div className="prose" dangerouslySetInnerHTML={{ __html: body }} />
             {kind === 'area' ? <AreaDetails path={p.path} /> : null}
+            {kind === 'area' && casesForArea(p.path).length ? (
+              <section className="cases">
+                <h2>Recent repairs in {areaName(p)}</h2>
+                <div className="post-grid">
+                  {casesForArea(p.path).map((x) => (
+                    <Link className="post-card" key={x.path} href={x.path}>
+                      {x.thumb ? <img src={x.thumb} alt="" loading="lazy" /> : null}
+                      <span>{x.title}</span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            ) : null}
           </>
         )}
       </div>
