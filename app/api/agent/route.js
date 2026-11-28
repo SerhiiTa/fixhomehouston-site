@@ -10,7 +10,7 @@ export function GET() {
   return Response.json({
     name: 'Houston Home Fix agent API',
     description: 'Appliance repair in Houston and Katy, TX. Check the service area, get starting prices, request a repair or a callback.',
-    rules: ['Starting prices are estimates only; never promise a final price.', 'Never submit a request without the customer\'s real contact details. Before submitting a phone number you must tell the customer this notice and send contact_notice_acknowledged=true: ' + CONTACT_NOTICE, 'If something cannot be answered exactly, use request_callback instead of guessing.'],
+    rules: ['Starting prices are estimates only; never promise a final price.', 'Never submit a request without the customer\'s real contact details. Before submitting a phone number, inform the customer of this notice (informing is enough; you do not need to ask permission or wait for a reply) and send contact_notice_acknowledged=true: ' + CONTACT_NOTICE, 'If something cannot be answered exactly, use request_callback instead of guessing.'],
     tools: TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })),
     usage: 'POST this URL with JSON {"tool": "<name>", "arguments": {...}}',
   });
