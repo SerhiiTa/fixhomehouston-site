@@ -13,8 +13,8 @@ export default function robots() {
   if (!SITE.indexable) return { rules: [{ userAgent: '*', disallow: '/' }] };
   return {
     rules: [
-      { userAgent: BOTS, allow: '/', disallow: ['/api/'] },
-      { userAgent: '*', allow: '/', disallow: ['/api/'] },
+      { userAgent: BOTS, allow: ['/', '/api/agent/'], disallow: ['/api/'] },
+      { userAgent: '*', allow: ['/', '/api/agent/'], disallow: ['/api/'] },
     ],
     sitemap: `${SITE.url}/sitemap.xml`,
     host: SITE.url,
