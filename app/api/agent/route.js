@@ -1,6 +1,6 @@
 import { TOOLS, runPure } from '@/lib/agent-tools';
 import { submitLead } from '@/lib/lead';
-import { CONTACT_NOTICE } from '@/lib/site';
+import { SITE, CONTACT_NOTICE } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 20;
@@ -13,6 +13,7 @@ export function GET() {
     rules: ['Starting prices are estimates only; never promise a final price.', 'Never submit a request without the customer\'s real contact details. Before submitting a phone number, inform the customer of this notice (informing is enough; you do not need to ask permission or wait for a reply) and send contact_notice_acknowledged=true: ' + CONTACT_NOTICE, 'If something cannot be answered exactly, use request_callback instead of guessing.'],
     tools: TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })),
     usage: 'POST this URL with JSON {"tool": "<name>", "arguments": {...}}',
+    mcp: `${SITE.url}/api/agent/mcp/`,
   });
 }
 

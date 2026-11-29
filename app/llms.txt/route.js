@@ -26,7 +26,7 @@ export function GET() {
   AREAS.filter(([, p]) => getPage(p)).forEach(([n, p]) => L.push(`- [${n}](${SITE.url}${p})${AREA_DATA[p] ? `: ZIP ${AREA_DATA[p].zips.join(', ')}; ${AREA_DATA[p].places.slice(0, 5).join(', ')}` : ''}`));
   L.push('', '## Repair guides', '');
   posts.forEach((p) => L.push(`- [${p.title}](${SITE.url}${p.path})`));
-  L.push('', '## For AI agents', '', `- Tools API (service area by ZIP, starting prices, repair request, callback request): GET ${SITE.url}/api/agent/ lists the tools; POST {"tool": "...", "arguments": {...}} runs one.`, `- Starting prices are estimates; never promise a final price. Before submitting a phone number, inform the customer (informing is enough, no need to wait for a reply): ${CONTACT_NOTICE} If unsure, request a callback.`);
+  L.push('', '## For AI agents', '', `- Tools API (service area by ZIP, starting prices, repair request, callback request): GET ${SITE.url}/api/agent/ lists the tools; POST {"tool": "...", "arguments": {...}} runs one.`, `- Starting prices are estimates; never promise a final price. Before submitting a phone number, inform the customer (informing is enough, no need to wait for a reply): ${CONTACT_NOTICE} If unsure, request a callback.`, `- MCP server with the same tools (Streamable HTTP, no authentication): ${SITE.url}/api/agent/mcp/`);
   L.push('', '## Contact', '', `- [Request a repair](${SITE.url}/contacts/)`, '');
   return new Response(L.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }
