@@ -6,12 +6,18 @@ import Services from '@/components/Services';
 
 const home = getPage('/');
 
+const HOME_TITLE = 'Appliance Repair Houston TX — Same Day | Houston Home Fix';
+const HOME_DESCRIPTION = 'Same-day appliance repair in Houston & Katy, TX. Refrigerator, Sub-Zero, washer, dryer, oven and dishwasher repair. $65 diagnostic applied to the repair.';
+
 export function generateMetadata() {
+  const title = home?.seoTitle || HOME_TITLE;
+  const description = home?.description || HOME_DESCRIPTION;
   return {
-    title: home?.seoTitle,
-    description: home?.description,
+    title,
+    description,
     alternates: { canonical: '/' },
-    openGraph: { title: home?.seoTitle, description: home?.description, url: '/', type: 'website' },
+    openGraph: { title, description, url: '/', type: 'website' },
+    twitter: { card: 'summary', title, description },
   };
 }
 
