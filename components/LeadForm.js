@@ -35,6 +35,12 @@ export default function LeadForm({ compact = false }) {
         keys.forEach((k) => { if (q.get(k)) a[k.replace('utm_', '')] = q.get(k).slice(0, 240); });
         sessionStorage.setItem('hhf_attr', JSON.stringify(a));
       }
+      // first touch of this visit: landing page and where the visitor came from (query strings stripped)
+      if (!sessionStorage.getItem('hhf_first')) {
+        let ref = '';
+        try { if (document.referrer) { const r = new URL(document.referrer); ref = r.host === window.location.host ? '' : r.host + r.pathname; } } catch (err) {}
+        sessionStorage.setItem('hhf_first', JSON.stringify({ landing: window.location.pathname, referrer: ref }));
+      }
     } catch (err) {}
   }, []);
 
@@ -62,7 +68,7 @@ export default function LeadForm({ compact = false }) {
       const res = await fetch('/api/lead/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, phone, zip, problem, notes, website: hp, automated: typeof navigator !== 'undefined' && navigator.webdriver === true, utm: (() => { try { return JSON.parse(sessionStorage.getItem('hhf_attr') || '{}'); } catch (err) { return {}; } })() }),
+        body: JSON.stringify({ name, phone, zip, problem, notes, website: hp, automated: typeof navigator !== 'undefined' && navigator.webdriver === true, page: window.location.pathname, ...(() => { try { return JSON.parse(sessionStorage.getItem('hhf_first') || '{}'); } catch (err) { return {}; } })(), utm: (() => { try { return JSON.parse(sessionStorage.getItem('hhf_attr') || '{}'); } catch (err) { return {}; } })() }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
