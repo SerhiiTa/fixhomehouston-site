@@ -14,6 +14,7 @@ export function GET() {
     tools: TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })),
     usage: 'POST this URL with JSON {"tool": "<name>", "arguments": {...}}',
     mcp: `${SITE.url}/api/agent/mcp/`,
+    openapi: `${SITE.url}/openapi.json`,
   });
 }
 

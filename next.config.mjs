@@ -3,6 +3,8 @@ const permanent = true;
 
 const nextConfig = {
   trailingSlash: true,
+  // The trailing-slash redirect is done in proxy.js instead, so POST /api/agent/mcp (no slash) is served directly (no 308).
+  skipTrailingSlashRedirect: true,
   poweredByHeader: false,
   images: { unoptimized: true },
   async redirects() {
