@@ -2,6 +2,14 @@ import Link from 'next/link';
 import { SITE } from '@/lib/site';
 import { AREA_DATA, SERVICE_LINKS, zipStatus } from '@/lib/areas-data';
 
+// Tiny inline markup: [label](/path/) becomes a site link.
+function Rich({ text }) {
+  return text.split(/(\[[^\]]+\]\([^)]+\))/g).map((part, i) => {
+    const m = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    return m ? <Link key={i} href={m[2]}>{m[1]}</Link> : part;
+  });
+}
+
 export default function AreaDetails({ path }) {
   const d = AREA_DATA[path];
   if (!d) return null;
@@ -11,6 +19,13 @@ export default function AreaDetails({ path }) {
     <div className="area-detail">
       <h2>Appliance repair in {d.name}: ZIP codes and neighborhoods</h2>
       {d.intro.map((t, i) => <p key={i}>{t}</p>)}
+
+      {(d.story || []).map(([h, paras]) => (
+        <section key={h}>
+          <h3>{h}</h3>
+          {paras.map((t, i) => <p key={i}><Rich text={t} /></p>)}
+        </section>
+      ))}
 
       <h3>ZIP codes we serve in {d.short}</h3>
       <ul className="zip-chips">

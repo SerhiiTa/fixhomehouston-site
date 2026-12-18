@@ -21,7 +21,7 @@ export async function generateMetadata({ params }) {
   const p = getPage(toPath(slug));
   if (!p) return {};
   const ad = AREA_DATA[p.path];
-  const description = ad ? `Appliance repair in ${ad.name}, Houston TX (ZIP ${ad.zips.join(', ')}). Refrigerator, washer, dryer, dishwasher, oven and cooktop repair. $65 diagnostic applied to repair. Call ${SITE.phone}.` : p.description;
+  const description = ad ? ad.meta || `Appliance repair in ${ad.name}, Houston TX (ZIP ${ad.zips.join(', ')}). Refrigerator, washer, dryer, dishwasher, oven and cooktop repair. $65 diagnostic applied to repair. Call ${SITE.phone}.` : p.description;
   const meta = {
     title: p.seoTitle,
     description: description || undefined,
