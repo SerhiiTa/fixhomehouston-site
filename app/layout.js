@@ -12,6 +12,7 @@ import Footer from '@/components/Footer';
 import MobileBar from '@/components/MobileBar';
 import TrackClicks from '@/components/TrackClicks';
 import WebMcp from '@/components/WebMcp';
+import ChatWidget from '@/components/ChatWidget';
 import { SITE } from '@/lib/site';
 
 export const metadata = {
@@ -52,6 +53,7 @@ export default function RootLayout({ children }) {
         <MobileBar />
         <TrackClicks />
         <WebMcp />
+        <ChatWidget />
         {SITE.indexable && SITE.gaId ? (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${SITE.gaId}`} strategy="afterInteractive" />
