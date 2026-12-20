@@ -20,6 +20,13 @@ export default function AreaDetails({ path }) {
       <h2>Appliance repair in {d.name}: ZIP codes and neighborhoods</h2>
       {d.intro.map((t, i) => <p key={i}>{t}</p>)}
 
+      {d.photo && (
+        <figure className="area-photo">
+          <img src={d.photo.src} alt={d.photo.alt} loading="lazy" style={{ width: '100%', height: 'auto', borderRadius: 12 }} />
+          <figcaption style={{ fontSize: '.85rem', opacity: .75 }}>{d.photo.caption}{d.photo.credit ? ` ${d.photo.credit}` : ''}</figcaption>
+        </figure>
+      )}
+
       {(d.story || []).map(([h, paras]) => (
         <section key={h}>
           <h3>{h}</h3>
