@@ -51,3 +51,11 @@ await t('bad phone, missing symptoms, bad email, bad photo type are refused', as
 await t('honeypot is silently accepted, nothing sent', async () => {
   const r = await POST(form({ website: 'spam' }, { label: jpg() })); assert.equal(r.status, 200); assert.equal(calls.length, 0);
 });
+
+const { areaInfo } = await import('../lib/agent-tools.js');
+await t('agent area check accepts private ZIPs without naming the area; the web lead form does not', async () => {
+  const a = areaInfo('77441', true);
+  assert.equal(a.served, true); assert.equal(a.far, true); assert.doesNotMatch(JSON.stringify(a), /Fulshear|Richmond/);
+  assert.equal(areaInfo('77441').served, false);
+  assert.equal(areaInfo('90210', true).served, false);
+});
