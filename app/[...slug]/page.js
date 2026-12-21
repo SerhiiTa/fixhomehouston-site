@@ -5,6 +5,7 @@ import { allPages, getPage, pageKind, pageH1, bodyWithoutH1, faqItems, posts, br
 import { SmsConsent, Wave, BookCard, PriceBoard, BrandChips, Areas, Benefits, LocationMap, CtaBand } from '@/components/Sections';
 import Services from '@/components/Services';
 import LeadForm from '@/components/LeadForm';
+import EstimateForm from '@/components/EstimateForm';
 import AreaDetails from '@/components/AreaDetails';
 import { AREA_DATA } from '@/lib/areas-data';
 
@@ -58,6 +59,7 @@ export default async function Page({ params }) {
   const kind = pageKind(p);
   const body = bodyWithoutH1(p.body);
   const isContacts = p.slug === 'contacts' || p.slug === 'coupon';
+  const isEstimate = p.slug === 'free-estimate';
   const isGuides = p.slug === 'appliance-issues-and-fixes';
   const isBrands = p.slug === 'brands-we-service-repair';
   const isService = ['fridge-repair', 'washer-repair', 'dryer-repair', 'dishwasher-repair', 'oven-repair', 'cooktop-repair', 'range-stove-repair', 'ice-maker-repair'].includes(p.slug);
@@ -70,7 +72,13 @@ export default async function Page({ params }) {
           <div style={{ flex: '1 1 520px', minWidth: 0 }}>
             <Crumbs p={p} />
             <h1>{pageH1(p)}</h1>
-            {p.type === 'post' ? <p className="fine">Updated {p.modified}</p> : (
+            {isEstimate ? (
+              <>
+                <p className="lead">Send the model label photo and symptoms. We text you a price range within 24 hours. Online only, no phone estimates, no home visits.</p>
+                <div className="cta-row"><a className="btn red" href="#estimate-form">Get my free estimate</a></div>
+                <p className="fine">Need a technician instead? <Link href="/contacts/#request">Schedule a repair</Link>. {SITE.diagnostic}</p>
+              </>
+            ) : p.type === 'post' ? <p className="fine">Updated {p.modified}</p> : (
               <>
                 <p className="lead">{kind === 'area' ? `Same-day appliance repair for homeowners in ${areaName(p)}.` : 'Same-day appliance repair in Houston and Katy, Texas.'}</p>
                 <div className="cta-row">
@@ -102,6 +110,7 @@ export default async function Page({ params }) {
         ) : (
           <>
             {p.type === 'post' && p.thumb ? <img src={p.thumb} alt="" style={{ width: '100%', borderRadius: 18, marginBottom: 24 }} /> : null}
+            {isEstimate ? <EstimateForm /> : null}
             <div className="prose" dangerouslySetInnerHTML={{ __html: body }} />
             {kind === 'area' ? <AreaDetails path={p.path} /> : null}
             {kind === 'area' && casesForArea(p.path).length ? (

@@ -10,6 +10,7 @@ export default function Footer() {
         <div>{SITE.hours}<br /><a href={`tel:${SITE.tel}`}>{SITE.phone}</a></div>
         <div>
           <Link href="/brands-we-service-repair/">Brands we repair</Link><br />
+          <Link href="/free-estimate/">Free online estimate</Link><br />
           <Link href="/appliance-issues-and-fixes/">Repair guides</Link><br />
           <Link href="/contacts/">Contact us</Link>
         </div>
