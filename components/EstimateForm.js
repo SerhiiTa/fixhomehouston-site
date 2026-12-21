@@ -94,7 +94,7 @@ export default function EstimateForm() {
       </label>
       <label>Brand<input type="text" placeholder="Example: Samsung, Sub-Zero, Whirlpool" value={v.brand} onChange={set('brand')} required /></label>
       <label>Photo of the label with model and serial number (best option)
-        <input type="file" accept="image/*" capture="environment" onChange={(e) => setLabel(e.target.files && e.target.files[0] ? e.target.files[0] : null)} />
+        <input type="file" accept="image/*" onChange={(e) => setLabel(e.target.files && e.target.files[0] ? e.target.files[0] : null)} />
       </label>
       <label>Model number (type it if you have no photo of the label)<input type="text" value={v.model} onChange={set('model')} /></label>
       <label>What is wrong? Describe the symptoms<textarea maxLength={300} placeholder="Example: fridge is warm, freezer works, fan is noisy since Tuesday" value={v.symptoms} onChange={set('symptoms')} required /></label>
