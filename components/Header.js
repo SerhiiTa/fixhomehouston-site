@@ -19,6 +19,7 @@ export default function Header() {
           <Link href="/#services">Services</Link>
           <Link href="/brands-we-service-repair/">Brands</Link>
           <Link href="/#pricing">Pricing</Link>
+          <Link href="/free-estimate/">Free Estimate</Link>
           <Link href="/#areas">Service Areas</Link>
           <Link href="/appliance-issues-and-fixes/">Guides</Link>
           <Link href="/contacts/">Contacts</Link>

@@ -47,6 +47,7 @@ function JsonLd({ p }) {
   const ad = AREA_DATA[p.path];
   const faq = ad ? ad.faq.map(([q, a]) => ({ q, a })) : faqItems(p.body);
   if (ad) blocks.push({ '@context': 'https://schema.org', '@type': 'Service', serviceType: 'Appliance repair', name: `Appliance repair in ${ad.name}, Houston TX`, url: SITE.url + p.path, provider: { '@type': 'LocalBusiness', name: SITE.name, telephone: SITE.phone, url: SITE.url }, areaServed: [{ '@type': 'Place', name: `${ad.name}, Houston, TX` }, ...ad.zips.map((z) => ({ '@type': 'Place', name: `ZIP ${z}, TX` }))] });
+  if (p.slug === 'free-estimate') blocks.push({ '@context': 'https://schema.org', '@type': 'Service', serviceType: 'Free online appliance repair estimate', name: 'Free online appliance repair estimate', url: SITE.url + p.path, description: 'Free price range for an appliance repair, prepared online from the customer details and photos. No home visit. Answer within 24 hours on business days.', provider: { '@type': 'LocalBusiness', name: SITE.name, telephone: SITE.phone, url: SITE.url }, areaServed: [{ '@type': 'City', name: 'Houston, TX' }, { '@type': 'City', name: 'Katy, TX' }], availableChannel: { '@type': 'ServiceChannel', serviceUrl: SITE.url + p.path, name: 'Online form' }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', url: SITE.url + p.path } });
   if (faq.length) blocks.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
   if (p.type === 'post') blocks.push({ '@context': 'https://schema.org', '@type': 'Article', headline: p.title, datePublished: p.date, dateModified: p.modified, image: p.thumb ? SITE.url + p.thumb : undefined, author: { '@type': 'Organization', name: SITE.name }, publisher: { '@type': 'Organization', name: SITE.name }, mainEntityOfPage: SITE.url + p.path });
   return blocks.map((b, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(b) }} />);
@@ -105,7 +106,7 @@ export default async function Page({ params }) {
               <p className="meta">{SITE.diagnostic}</p>
               <SmsConsent />
             </div>
-            <div id="request" className="card-book" style={{ flex: '1 1 340px' }}>{p.slug === 'coupon' ? <div className="coupon-applied"><span>✓ Coupon applied</span><b>$25 OFF</b></div> : null}<h2>Request a repair</h2><p>Tell us what is wrong and we call you back.</p><LeadForm /></div>
+            <div id="request" className="card-book" style={{ flex: '1 1 340px' }}>{p.slug === 'coupon' ? <div className="coupon-applied"><span>✓ Coupon applied</span><b>$25 OFF</b></div> : null}<h2>Request a repair</h2><p>Tell us what is wrong and we call you back.</p><LeadForm /><p className="meta">Not ready for a visit? <Link href="/free-estimate/">Get a free online estimate</Link> (online only, no home visit).</p></div>
           </div>
         ) : (
           <>

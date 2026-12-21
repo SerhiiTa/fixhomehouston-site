@@ -31,6 +31,7 @@ export function BookCard({ title = 'Request a repair' }) {
       <h2>{title}</h2>
       <p>Tell us what is wrong and we call you back. {SITE.diagnostic}</p>
       <LeadForm compact />
+      <p className="fine">Not ready for a visit? <Link href="/free-estimate/">Get a free online estimate</Link>.</p>
     </div>
   );
 }

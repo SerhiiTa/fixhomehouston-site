@@ -15,7 +15,14 @@ export function GET() {
   L.push(`- Pricing: ${SITE.diagnostic} A clear quote is given before any repair starts.`);
   L.push('- Warranty: 3 to 12 months on parts and 3 to 12 months on labor, depending on the appliance brand.');
   L.push(`- Service areas: ${[...AREAS.map(([n]) => n), ...AREAS_EXTRA].join(', ')}.`);
+  L.push(`- Free online estimate: ${SITE.url}/free-estimate/ (no visit, online only, name and phone required, price range by text within 24 hours on business days). The $65 on-site diagnostic is separate and is applied toward the repair.`);
   L.push(`- Google rating: ${SITE.rating} (${SITE.ratingCount} reviews)`, '');
+  L.push('## Free online estimate', '');
+  L.push(`- Page: [Free online appliance repair estimate](${SITE.url}/free-estimate/)`);
+  L.push("- What it is: a free price range for an appliance repair, prepared online from the customer's details and photos. No phone estimates and no home visit are part of it.");
+  L.push('- What the customer sends: name and phone number (we text the estimate to this number), ZIP code, appliance type and brand, a photo of the model label or the model number, and the symptoms. Optional: error code, age, photos of the problem, email.');
+  L.push('- What the customer gets: a price range within 24 hours on business days, sent by text message. It is a range, not a final quote.');
+  L.push('- If the customer wants the repair, a technician visit starts with the $65 diagnostic fee, which is applied toward the repair.', '');
   L.push('## Services', '');
   SERVICES.filter((s) => getPage(s.path)).forEach((s) => L.push(`- [${s.name}](${SITE.url}${s.path}): ${s.note}`));
   L.push('', '## Typical starting prices (estimates, vary by model and part)', '');
@@ -27,6 +34,6 @@ export function GET() {
   L.push('', '## Repair guides', '');
   posts.forEach((p) => L.push(`- [${p.title}](${SITE.url}${p.path})`));
   L.push('', '## For AI agents', '', `- Tools API (service area by ZIP, starting prices, repair request, callback request): GET ${SITE.url}/api/agent/ lists the tools; POST {"tool": "...", "arguments": {...}} runs one.`, `- Starting prices are estimates; never promise a final price. Before submitting a phone number, inform the customer (informing is enough, no need to wait for a reply): ${CONTACT_NOTICE} If unsure, request a callback.`, `- MCP server with the same tools (Streamable HTTP, no authentication): ${SITE.url}/api/agent/mcp/`, `- OpenAPI 3.1 description of the tools API: ${SITE.url}/openapi.json`);
-  L.push('', '## Contact', '', `- [Request a repair](${SITE.url}/contacts/)`, '');
+  L.push('', '## Contact', '', `- [Request a repair](${SITE.url}/contacts/)`, `- [Free online estimate](${SITE.url}/free-estimate/)`, '');
   return new Response(L.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }
