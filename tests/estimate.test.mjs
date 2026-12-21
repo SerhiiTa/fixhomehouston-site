@@ -35,6 +35,11 @@ await t('no model and no label photo is refused, nothing sent', async () => {
 await t('outside ZIP is refused with 422, nothing sent', async () => {
   const r = await POST(form({ zip: '90210' }, { label: jpg() })); assert.equal(r.status, 422); assert.equal(calls.length, 0);
 });
+await t('private ZIP (Fulshear 77441) is accepted for the estimate, flagged extended, not outside', async () => {
+  const r = await POST(form({ zip: '77441' }, { label: jpg() })); assert.equal(r.status, 200);
+  const txt = JSON.parse(calls.find((c) => c.url.includes('sendMessage')).init.body).text;
+  assert.match(txt, /77441 \(Fulshear\)/); assert.match(txt, /extended area/); assert.doesNotMatch(txt, /OUTSIDE/);
+});
 await t('bad phone, missing symptoms, bad email, bad photo type are refused', async () => {
   assert.equal((await POST(form({ phone: '123' }, { label: jpg() }))).status, 400);
   assert.equal((await POST(form({ symptoms: '' }, { label: jpg() }))).status, 400);

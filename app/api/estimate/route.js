@@ -1,5 +1,5 @@
 import { submitLead, sendTelegram } from '@/lib/lead';
-import { checkZip } from '@/lib/service-area';
+import { checkEstimateZip } from '@/lib/service-area';
 import { APPLIANCE_TYPES, checkPhotos, sendPhotosToTelegram } from '@/lib/estimate';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +23,7 @@ export async function POST(request) {
   if (!symptoms) return fail('Please describe what is wrong.');
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Please check the email address or leave it empty.');
 
-  const z = checkZip(zip);
+  const z = checkEstimateZip(zip);
   if (z.status === 'invalid') return fail('Please enter your 5-digit US ZIP code.');
   if (z.status === 'outside') return fail(`ZIP ${z.zip} is outside our service area, so we cannot send an estimate for it.`, 422, { outside: true });
 
@@ -46,7 +46,7 @@ export async function POST(request) {
     notes: [errorCode && `Error code: ${errorCode}`, age && `Age: ${age}`, email && `Email: ${email}`, `Photos: ${files.length}${files.some((f) => f.label.startsWith('Label')) ? ' (label included)' : ''}`].filter(Boolean).join('. '),
     website: '', automated: false, page: '/free-estimate/', landing: clean(first.landing, 200), referrer: clean(first.referrer, 200), utm: attr,
   };
-  const r = await submitLead(body, { ip, kind: 'estimate' });
+  const r = await submitLead(body, { ip, kind: 'estimate', areaOverride: { served: true, zip: z.zip, far: z.far, area: z.area || null } });
   if (!r.body.ok) return Response.json(r.body, { status: r.status });
 
   // Photos go to the owner Telegram chat after the lead is saved. A photo failure never blocks the customer.

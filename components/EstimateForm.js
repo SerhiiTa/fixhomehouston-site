@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { SITE } from '@/lib/site';
-import { checkZip } from '@/lib/service-area';
 import { APPLIANCE_TYPES } from '@/lib/estimate';
 
 function fmtPhone(v) {
@@ -36,7 +35,6 @@ export default function EstimateForm() {
   const [state, setState] = useState({ status: 'idle', msg: '' });
   const [done, setDone] = useState(false);
   const set = (k) => (e) => setV((o) => ({ ...o, [k]: e.target.value }));
-  const z = v.zip.length === 5 ? checkZip(v.zip) : null;
 
   useEffect(() => {
     try {
@@ -52,7 +50,6 @@ export default function EstimateForm() {
     if (!v.name.trim()) return setState({ status: 'err', msg: 'Please enter your name.' });
     if (!validPhone(v.phone)) return setState({ status: 'err', msg: 'Please enter a valid US phone number, 10 digits.' });
     if (!/^\d{5}$/.test(v.zip)) return setState({ status: 'err', msg: 'Please enter your 5-digit US ZIP code.' });
-    if (z && z.status === 'outside') return setState({ status: 'err', msg: `ZIP ${v.zip} is outside our service area.` });
     if (!v.type) return setState({ status: 'err', msg: 'Please choose the appliance type.' });
     if (!v.brand.trim()) return setState({ status: 'err', msg: 'Please enter the brand.' });
     if (!v.model.trim() && !label) return setState({ status: 'err', msg: 'Please type the model number or add a photo of the label.' });
@@ -89,7 +86,6 @@ export default function EstimateForm() {
       <label>Your name<input type="text" autoComplete="name" value={v.name} onChange={set('name')} required /></label>
       <label>Phone (US), we text your estimate here<input type="tel" inputMode="tel" autoComplete="tel-national" placeholder="(555) 123-4567" maxLength={14} value={v.phone} onChange={(e) => setV((o) => ({ ...o, phone: fmtPhone(e.target.value) }))} required /></label>
       <label>ZIP code<input type="text" inputMode="numeric" autoComplete="postal-code" placeholder="77043" maxLength={5} value={v.zip} onChange={(e) => setV((o) => ({ ...o, zip: e.target.value.replace(/\D/g, '').slice(0, 5) }))} required /></label>
-      {z && z.status === 'outside' ? <p className="msg err" role="status">ZIP {v.zip} is outside our service area, so we cannot send an estimate for it.</p> : null}
       <label>Appliance
         <select value={v.type} onChange={set('type')} required>
           <option value="">Choose…</option>
