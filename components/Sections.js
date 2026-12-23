@@ -81,7 +81,7 @@ export function Areas() {
   return (
     <section className="areas" id="areas"><div className="wrap">
       <h2 className="t">Houston, Katy &amp; nearby neighborhoods.</h2>
-      <p style={{ margin: '12px 0 0', fontSize: 19 }}>Proudly serving homeowners across Houston and Katy, including {AREAS_EXTRA.slice(0, -1).join(', ')} and {AREAS_EXTRA[AREAS_EXTRA.length - 1]}.</p>
+      <p style={{ margin: '12px 0 0', fontSize: 19 }}>Proudly serving homeowners across Houston and Katy, including {AREAS_EXTRA.length > 1 ? `${AREAS_EXTRA.slice(0, -1).join(', ')} and ${AREAS_EXTRA[AREAS_EXTRA.length - 1]}` : AREAS_EXTRA.join('')}.</p>
       <ul>
         {AREAS.filter(([, p]) => getPage(p)).map(([n, p]) => <li key={p}><Link href={p}>{n}</Link></li>)}
         {AREAS_EXTRA.map((n) => <li key={n}><span>{n}</span></li>)}
