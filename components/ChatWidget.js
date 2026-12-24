@@ -163,6 +163,7 @@ export default function ChatWidget() {
   const previewDoneRef = useRef(false)
   const realtimeRef = useRef(null)
   const runIdRef = useRef(0)
+  const seenIdsRef = useRef(new Set())
 
   // Keep clear of a fixed mobile call bar, if the site has one
   useEffect(() => {
@@ -252,6 +253,10 @@ export default function ChatWidget() {
       .channel(`chat:${sid}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `session_id=eq.${sid}` }, payload => {
         const row = payload.new
+        if (row.id) {
+          if (seenIdsRef.current.has(row.id)) return
+          seenIdsRef.current.add(row.id)
+        }
         if (row.role === 'bot' || row.role === 'tech') {
           setMessages(prev => [...prev.filter(m => !m.isTyping), { id: Math.random().toString(36).slice(2), role: row.role, text: row.text }])
           setShowLead(true)
@@ -261,9 +266,37 @@ export default function ChatWidget() {
     realtimeRef.current = channel
   }, [])
 
+  // Fallback for realtime: mobile browsers drop the websocket (sleep, tab switch, network change),
+  // and then replies only appear after a page reload. Poll for messages we have not seen yet.
+  const pollMessages = useCallback(async sid => {
+    const { data } = await supabase.from('chat_messages').select('id, role, text').eq('session_id', sid).order('created_at', { ascending: true }).limit(50)
+    if (!data) return
+    const fresh = data.filter(m => m.id && !seenIdsRef.current.has(m.id))
+    if (fresh.length === 0) return
+    fresh.forEach(m => seenIdsRef.current.add(m.id))
+    const incoming = fresh.filter(m => m.role === 'bot' || m.role === 'tech')
+    if (incoming.length === 0) return
+    setMessages(prev => [...prev.filter(m => !m.isTyping), ...incoming.map(m => ({ id: Math.random().toString(36).slice(2), role: m.role, text: m.text }))])
+    setShowLead(true)
+  }, [])
+
+  useEffect(() => {
+    if (!sessionId) return
+    const tick = () => { if (document.visibilityState === 'visible') pollMessages(sessionId) }
+    const iv = setInterval(tick, 3000)
+    document.addEventListener('visibilitychange', tick)
+    window.addEventListener('online', tick)
+    return () => {
+      clearInterval(iv)
+      document.removeEventListener('visibilitychange', tick)
+      window.removeEventListener('online', tick)
+    }
+  }, [sessionId, pollMessages])
+
   async function fetchHistory(sid) {
-    const { data } = await supabase.from('chat_messages').select('role, text').eq('session_id', sid).order('created_at', { ascending: true }).limit(20)
+    const { data } = await supabase.from('chat_messages').select('id, role, text').eq('session_id', sid).order('created_at', { ascending: true }).limit(50)
     if (data && data.length > 0) {
+      data.forEach(m => { if (m.id) seenIdsRef.current.add(m.id) })
       setMessages(data.map(m => ({ id: Math.random().toString(36).slice(2), role: m.role, text: m.text })))
       setPhase('real')
       previewDoneRef.current = true
