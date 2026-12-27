@@ -41,6 +41,7 @@ export async function POST(request) {
   try { first = JSON.parse(clean(fd.get('first'), 600) || '{}'); } catch {}
 
   const body = {
+    submissionId: fd.get('submissionId'),
     name: clean(fd.get('name'), 100), phone: clean(fd.get('phone'), 40), zip,
     appliance: [type, brand, model ? `model ${model}` : ''].filter(Boolean).join(', '),
     problem: symptoms,

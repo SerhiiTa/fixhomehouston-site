@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { readConsent } from '@/lib/privacy-consent.mjs';
+import {formId, readConsent } from '@/lib/privacy-consent.mjs';
 import { captureRequestAttribution } from '@/lib/request-attribution.mjs';
 import { SITE } from '@/lib/site';
 
@@ -16,6 +16,7 @@ function fmtPhone(v) {
 const validPhone = (v) => /^[2-9]\d{2}[2-9]\d{6}$/.test(v.replace(/\D/g, ''));
 
 export default function LeadForm({ compact = false }) {
+  const submission = useRef('');
   const [state, setState] = useState({ status: 'idle', msg: '' });
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -52,10 +53,11 @@ export default function LeadForm({ compact = false }) {
       const res = await fetch('/api/lead/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, phone, zip, problem, notes, website: hp, automated: typeof navigator !== 'undefined' && navigator.webdriver === true, page: window.location.pathname, ...captureRequestAttribution(), adsMeasurement: readConsent() }),
+        body: JSON.stringify({ submissionId: await formId(submission.current ||= crypto.randomUUID()), name, phone, zip, problem, notes, website: hp, automated: typeof navigator !== 'undefined' && navigator.webdriver === true, page: window.location.pathname, ...captureRequestAttribution(), adsMeasurement: readConsent() }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
+        submission.current = '';
         setName(''); setPhone(''); setZip(''); setProblem(''); setNotes(''); setTouched(false);
         try { readConsent()?.adUserData === 'granted' && window.gtag && window.gtag('event', data.outside ? 'lead_out_of_area' : 'generate_lead', { form: 'request_repair' }); } catch (err) {}
         setState({ status: 'idle', msg: '' });
