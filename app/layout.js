@@ -6,7 +6,7 @@ import '@fontsource/source-sans-3/400.css';
 import '@fontsource/source-sans-3/600.css';
 import '@fontsource/source-sans-3/700.css';
 import './globals.css';
-import Script from 'next/script';
+import { PrivacyConsent } from '@/components/PrivacyConsent';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import MobileBar from '@/components/MobileBar';
@@ -54,12 +54,7 @@ export default function RootLayout({ children }) {
         <TrackClicks />
         <WebMcp />
         <ChatWidget />
-        {SITE.indexable && SITE.gaId ? (
-          <>
-            <Script src={`https://www.googletagmanager.com/gtag/js?id=${SITE.gaId}`} strategy="afterInteractive" />
-            <Script id="ga" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${SITE.gaId}');`}</Script>
-          </>
-        ) : null}
+        <PrivacyConsent analyticsId={SITE.indexable ? SITE.gaId : undefined} />
       </body>
     </html>
   );

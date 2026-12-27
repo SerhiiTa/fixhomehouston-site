@@ -1,5 +1,7 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { readConsent } from '@/lib/privacy-consent.mjs';
+import { captureRequestAttribution } from '@/lib/request-attribution.mjs';
+import { useState } from 'react';
 import Link from 'next/link';
 import { SITE } from '@/lib/site';
 import { APPLIANCE_TYPES } from '@/lib/estimate';
@@ -36,14 +38,6 @@ export default function EstimateForm() {
   const [done, setDone] = useState(false);
   const set = (k) => (e) => setV((o) => ({ ...o, [k]: e.target.value }));
 
-  useEffect(() => {
-    try {
-      const q = new URLSearchParams(window.location.search);
-      const a = {};
-      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid'].forEach((k) => { if (q.get(k)) a[k.replace('utm_', '')] = q.get(k).slice(0, 240); });
-      if (Object.keys(a).length) sessionStorage.setItem('hhf_attr', JSON.stringify(a));
-    } catch {}
-  }, []);
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -61,11 +55,11 @@ export default function EstimateForm() {
       fd.append('website', hp);
       if (label) fd.append('label_photo', await shrink(label));
       for (const f of probs.slice(0, 2)) fd.append('problem_photos', await shrink(f));
-      try { fd.append('attr', sessionStorage.getItem('hhf_attr') || '{}'); fd.append('first', sessionStorage.getItem('hhf_first') || '{}'); } catch {}
+      const attribution = captureRequestAttribution(); fd.append('attr', JSON.stringify(attribution.utm)); fd.append('first', JSON.stringify({landing:attribution.landing,referrer:attribution.referrer})); fd.append('adsMeasurement', JSON.stringify(readConsent()));
       const res = await fetch('/api/estimate/', { method: 'POST', body: fd });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
-        try { window.gtag && window.gtag('event', 'generate_lead', { form: 'free_estimate' }); } catch {}
+        try { readConsent()?.adUserData === 'granted' && window.gtag && window.gtag('event', 'generate_lead', { form: 'free_estimate' }); } catch {}
         setDone(true); setState({ status: 'idle', msg: '' });
       } else setState({ status: 'err', msg: data.message || 'We could not send your request. Please try again.' });
     } catch { setState({ status: 'err', msg: 'We could not send your request. Please check your connection and try again.' }); }

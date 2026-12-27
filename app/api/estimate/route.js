@@ -35,8 +35,9 @@ export async function POST(request) {
   const photoError = checkPhotos(files);
   if (photoError) return fail(photoError);
 
-  let attr = {}, first = {};
-  try { attr = JSON.parse(clean(fd.get('attr'), 1200) || '{}'); } catch {}
+  let attr = {}, first = {}, adsMeasurement = null;
+  try { adsMeasurement = JSON.parse(clean(fd.get('adsMeasurement'), 500)); } catch {}
+  try { attr = JSON.parse(clean(fd.get('attr'), 4000) || '{}'); } catch {}
   try { first = JSON.parse(clean(fd.get('first'), 600) || '{}'); } catch {}
 
   const body = {
@@ -44,9 +45,9 @@ export async function POST(request) {
     appliance: [type, brand, model ? `model ${model}` : ''].filter(Boolean).join(', '),
     problem: symptoms,
     notes: [errorCode && `Error code: ${errorCode}`, age && `Age: ${age}`, email && `Email: ${email}`, `Photos: ${files.length}${files.some((f) => f.label.startsWith('Label')) ? ' (label included)' : ''}`].filter(Boolean).join('. '),
-    website: '', automated: false, page: '/free-estimate/', landing: clean(first.landing, 200), referrer: clean(first.referrer, 200), utm: attr,
+    website: '', automated: false, page: '/free-estimate/', landing: clean(first.landing, 200), referrer: clean(first.referrer, 200), utm: attr, adsMeasurement,
   };
-  const r = await submitLead(body, { ip, kind: 'estimate', areaOverride: { served: true, zip: z.zip, far: z.far, area: z.area || null } });
+  const r = await submitLead(body, { ip, privacyOptOut: request.headers.get('sec-gpc') === '1', kind: 'estimate', areaOverride: { served: true, zip: z.zip, far: z.far, area: z.area || null } });
   if (!r.body.ok) return Response.json(r.body, { status: r.status });
 
   // Photos go to the owner Telegram chat after the lead is saved. A photo failure never blocks the customer.

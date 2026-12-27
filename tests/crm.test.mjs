@@ -86,7 +86,7 @@ await ok('invalid payload never sent', async () => {
 });
 
 // ---- full submitLead flow with injected Telegram + CRM ----
-const form = { name: 'Test', phone: '(346) 381-8094', zip: '77450', problem: 'Fridge', website: '', utm: { source: 'google', medium: 'cpc', gclid: 'abc' } };
+const form = { name: 'Test', phone: '(346) 381-8094', zip: '77450', problem: 'Fridge', website: '', adsMeasurement:{adUserData:'granted',policyVersion:'homefix-ads-measurement-v1',recordedAt:new Date().toISOString()}, utm: { source: 'google', medium: 'cpc', gclid: 'abc' } };
 let ipn = 0; const ip = () => 'ip' + ++ipn;
 await ok('CRM disabled (default): behaves as before, CRM never called', async () => {
   let crmCalls = 0; const r = await submitLead(form, { ip: ip(), deps: { env: { TELEGRAM_BOT_TOKEN: 'x', TELEGRAM_CHAT_ID: '1' }, telegram: async () => true, crm: async () => { crmCalls++; return { ok: true }; } } });
@@ -94,7 +94,7 @@ await ok('CRM disabled (default): behaves as before, CRM never called', async ()
 });
 await ok('Telegram ok + CRM ok: success, payload carries utm/gclid + zip', async () => {
   let sent; const r = await submitLead(form, { ip: ip(), deps: { env: ENV, telegram: async () => true, crm: async (p) => { sent = p; return { ok: true, attempts: 1 }; } } });
-  assert.equal(r.status, 200); assert.equal(sent.formId, 'website_form'); assert.equal(sent.attribution.utm.source, 'google'); assert.equal(sent.formFields.gclid.value, 'abc'); assert.equal(sent.serviceAddress.postalCode, '77450');
+  assert.equal(r.status, 200); assert.equal(sent.formId, 'website_form'); assert.equal(sent.attribution.utm.source, 'google'); assert.equal(sent.attribution.metadata.googleAdsClickIds.gclid, 'abc'); assert.equal(sent.serviceAddress.postalCode, '77450');
   assert.equal(sent.formFields.consent.value.via, 'web_form');
 });
 await ok('CRM fails but Telegram ok: customer still sees success + owner gets a CRM-failed note', async () => {
@@ -141,3 +141,5 @@ await ok('automated browser flag: Telegram + CRM note only for web-form leads', 
   const r2 = await submitLead({ ...b, automated: false }, { ip: '203.0.113.51', source: 'form', deps });
   assert.equal(r2.status, 200); assert.doesNotMatch(tgText, /Possible AI agent/); assert.equal(crmPayload.formFields.automated_browser.value, false);
 });
+
+await ok('measurement requires actual opt-in and one click ID; GPC excludes export',async()=>{for(const [data,opt] of [[{...form,adsMeasurement:null},false],[form,true],[{...form,utm:{gclid:'abc',gbraid:'def'}},false]]){let sent;let r=await submitLead(data,{ip:ip(),privacyOptOut:opt,deps:{env:ENV,telegram:async()=>true,crm:async p=>{sent=p;return {ok:true};}}});assert.equal(r.status,200);assert.equal(sent.attribution.metadata,undefined);}});
