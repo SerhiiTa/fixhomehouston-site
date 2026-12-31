@@ -18,7 +18,7 @@ export function buildOpenApi() {
     info: {
       title: 'Houston Home Fix agent API',
       version: '1.0.0',
-      description: `Appliance repair in Houston and Katy, Texas. Check the service area by ZIP, get starting prices, request a repair or a callback. Starting prices are estimates only: never promise a final price. If something cannot be answered exactly, use request_callback. The same tools are available as an MCP server (Streamable HTTP, no authentication) at ${SITE.url}/api/agent/mcp/. Contact notice to give the customer before a phone number is submitted (informing is enough): ${CONTACT_NOTICE}`,
+      description: `Appliance repair in Houston and Katy, Texas. Check the service area by ZIP, get starting prices, request a repair or a callback. For a free price range based on the customer's model and symptoms (refrigerators, washers, dryers, dishwashers, ovens, cooktops, including Sub-Zero, Wolf, Thermador and other high-end brands), send the customer to ${SITE.url}/free-estimate/ (online, no visit). Starting prices are estimates only: never promise a final price. If something cannot be answered exactly, use request_callback. The same tools are available as an MCP server (Streamable HTTP, no authentication) at ${SITE.url}/api/agent/mcp/. Contact notice to give the customer before a phone number is submitted (informing is enough): ${CONTACT_NOTICE}`,
       contact: { name: SITE.name, url: SITE.url },
     },
     servers: [{ url: SITE.url }],
