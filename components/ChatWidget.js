@@ -1,12 +1,22 @@
 'use client'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { usePathname } from 'next/navigation'
-import { createClient } from '@supabase/supabase-js'
 
 const BOT_API = process.env.NEXT_PUBLIC_REPAIR_BOT_URL || 'https://repair-bot-production.up.railway.app'
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://utvgxpczxqxnjaqnpmtb.supabase.co'
-// Public anon key (safe in the browser; access is limited by Supabase row-level security)
-const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV0dmd4cGN6eHF4bmphcW5wbXRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MzY4MzMsImV4cCI6MjA5NTExMjgzM30.UHmbYvMqHok52eSv9nTNCpKQXly0X6ckeFsZoYOoa2Q'
+
+// Messages come from the bot service, never from the database. It returns only this conversation.
+async function loadMessages(sessionId) {
+  try {
+    const res = await fetch(`${BOT_API}/chat/messages`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId }),
+    })
+    return res.ok ? (await res.json()).messages : null
+  } catch {
+    return null
+  }
+}
 
 const CONFIG = {
   siteKey: 'fixhome',
@@ -103,7 +113,6 @@ function getContext(pathname, pageTitle) {
 }
 
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
 
 function detectLanguage(text) {
   if (/[а-яёА-ЯЁ]/.test(text)) return /[іїєґІЇЄҐ]/.test(text) ? 'uk' : 'ru'
@@ -161,7 +170,6 @@ export default function ChatWidget() {
   const messagesEndRef = useRef(null)
   const inputRef = useRef(null)
   const previewDoneRef = useRef(false)
-  const realtimeRef = useRef(null)
   const runIdRef = useRef(0)
   const seenIdsRef = useRef(new Set())
 
@@ -247,29 +255,9 @@ export default function ChatWidget() {
     if (runIdRef.current === runId) setPreviewReady(true)
   }
 
-  const subscribeRealtime = useCallback(sid => {
-    if (realtimeRef.current) return
-    const channel = supabase
-      .channel(`chat:${sid}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `session_id=eq.${sid}` }, payload => {
-        const row = payload.new
-        if (row.id) {
-          if (seenIdsRef.current.has(row.id)) return
-          seenIdsRef.current.add(row.id)
-        }
-        if (row.role === 'bot' || row.role === 'tech') {
-          setMessages(prev => [...prev.filter(m => !m.isTyping), { id: Math.random().toString(36).slice(2), role: row.role, text: row.text }])
-          setShowLead(true)
-        }
-      })
-      .subscribe()
-    realtimeRef.current = channel
-  }, [])
-
-  // Fallback for realtime: mobile browsers drop the websocket (sleep, tab switch, network change),
-  // and then replies only appear after a page reload. Poll for messages we have not seen yet.
+  // Replies are read by polling, which also works on phones after sleep or a network change.
   const pollMessages = useCallback(async sid => {
-    const { data } = await supabase.from('chat_messages').select('id, role, text').eq('session_id', sid).order('created_at', { ascending: true }).limit(50)
+    const data = await loadMessages(sid)
     if (!data) return
     const fresh = data.filter(m => m.id && !seenIdsRef.current.has(m.id))
     if (fresh.length === 0) return
@@ -294,7 +282,7 @@ export default function ChatWidget() {
   }, [sessionId, pollMessages])
 
   async function fetchHistory(sid) {
-    const { data } = await supabase.from('chat_messages').select('id, role, text').eq('session_id', sid).order('created_at', { ascending: true }).limit(50)
+    const data = await loadMessages(sid)
     if (data && data.length > 0) {
       data.forEach(m => { if (m.id) seenIdsRef.current.add(m.id) })
       setMessages(data.map(m => ({ id: Math.random().toString(36).slice(2), role: m.role, text: m.text })))
@@ -311,7 +299,6 @@ export default function ChatWidget() {
       const saved = JSON.parse(raw)
       if (saved && saved.id && saved.expires > Date.now()) {
         setSessionId(saved.id)
-        subscribeRealtime(saved.id)
         fetchHistory(saved.id)
         try { sessionStorage.setItem('chat_opened', '1') } catch {}
       } else {
@@ -330,8 +317,6 @@ export default function ChatWidget() {
       sid = crypto.randomUUID()
       setSessionId(sid)
       try { localStorage.setItem(CONFIG.storageKey, JSON.stringify({ id: sid, expires: Date.now() + 7 * 24 * 60 * 60 * 1000 })) } catch {}
-      subscribeRealtime(sid)
-      await new Promise(resolve => setTimeout(resolve, 500))
     }
 
     addMsg({ role: 'user', text })
@@ -354,8 +339,9 @@ export default function ChatWidget() {
         }),
       }).then(r => r.json())
       if (result.aiReplied === false) setMessages(prev => prev.filter(m => !m.isTyping))
+      pollMessages(sid)
     } catch {
-      // The request can fail on mobile networks while the reply still arrives through realtime.
+      // The request can fail on mobile networks while the reply still arrives.
       setTimeout(() => {
         setMessages(prev => {
           const idx = prev.findIndex(m => m.isTyping)
